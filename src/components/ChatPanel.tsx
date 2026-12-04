@@ -1,5 +1,7 @@
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useAuth } from '../context/AuthContext'
 import { useChat } from '../hooks/useChat'
 import { sendMessage } from '../lib/chat'
 import { askNotificationPermission } from '../lib/notifications'
@@ -11,6 +13,7 @@ type ChatPanelProps = {
 
 export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   const { messages, status } = useChat(eventId, eventTitle)
+  const { user } = useAuth()
   const [text, setText] = useState('')
   const empty = text.trim() === ''
 
@@ -27,20 +30,29 @@ export default function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   return (
     <View style={styles.panel}>
       <Text style={styles.heading}>Live chat</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Write a message"
-        maxLength={200}
-        value={text}
-        onChangeText={setText}
-      />
-      <Pressable
-        onPress={handleSend}
-        disabled={empty}
-        style={[styles.button, empty && styles.buttonDisabled]}
-      >
-        <Text style={styles.buttonText}>Send</Text>
-      </Pressable>
+      {user ? (
+        <>
+          <TextInput
+            style={styles.input}
+            placeholder="Write a message"
+            maxLength={200}
+            value={text}
+            onChangeText={setText}
+          />
+          <Pressable
+            onPress={handleSend}
+            disabled={empty}
+            style={[styles.button, empty && styles.buttonDisabled]}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </>
+      ) : (
+        // no account: messages stay visible, but writing needs a sign-in
+        <Pressable onPress={() => router.push('/login')} style={styles.button}>
+          <Text style={styles.buttonText}>Sign in to chat</Text>
+        </Pressable>
+      )}
 
       {status === 'connecting' && <Text style={styles.note}>Connecting</Text>}
       {status === 'error' && <Text style={styles.note}>Chat unavailable</Text>}
