@@ -1,5 +1,7 @@
 import { initializeApp } from 'firebase/app'
+import { initializeAuth } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
+import { persistence } from './authPersistence'
 
 const firebaseConfig = {
   apiKey: 'AIzaSyA-JfVNaeEIqoR0d_D7iw20eYOQ9jJb7yQ',
@@ -13,3 +15,6 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig)
 export const db = getDatabase(app)
+
+// sign-in keeps working after the app is closed (phone) or the tab is closed (web)
+export const auth = initializeAuth(app, { persistence })
